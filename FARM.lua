@@ -1,535 +1,1475 @@
-local _0x1 = game:GetService(string.char(80,108,97,121,101,114,115))
-local _0x2 = game:GetService(string.char(87,111,114,107,115,112,97,99,101))
-local _0x3 = game:GetService(string.char(82,101,112,108,105,99,97,116,101,100,83,116,111,114,97,103,101))
-local _0x4 = game:GetService(string.char(85,115,101,114,73,110,112,117,116,83,101,114,118,105,99,101))
-local _0x5 = game:GetService(string.char(82,117,110,83,101,114,118,105,99,101))
-local _0x6 = game:GetService(string.char(86,105,114,116,117,97,108,85,115,101,114))
-local _0x7 = _0x1.LocalPlayer
-local _0x8 = _0x7:WaitForChild(string.char(80,108,97,121,101,114,71,117,105))
-local _0x9 = tostring(os.clock()) .. tostring(math.random(1000, 9999))
-_0x7:SetAttribute(string.char(99,111,105,110,104,117,98,115,105,100), _0x9)
-for _, _0xa in _0x8:GetChildren() do
-	if _0xa:IsA(string.char(83,99,114,101,101,110,71,117,105)) and (_0xa.Name == string.char(67,111,105,110,72,117,98) or _0xa.Name == string.char(67,111,105,110,67,111,108,108,101,99,116,111,114,71,117,105)) then
-		_0xa:Destroy()
-	end
+--[[
+    CoinHub v4
+    - Underground hold fixed (no falling → no death)
+    - Role tracking via PlayerDataChanged remote
+    - Fling maruder: pull self to maruder, launch them off the map
+]]
+
+-- ============================================================================
+-- SERVICES
+-- ============================================================================
+local players    = game:GetService("Players")
+local workspace  = game:GetService("Workspace")
+local rs         = game:GetService("ReplicatedStorage")
+local uis        = game:GetService("UserInputService")
+local runservice = game:GetService("RunService")
+local tween      = game:GetService("TweenService")
+local vu         = game:GetService("VirtualUser")
+
+local plr  = players.LocalPlayer
+local pgui = plr:WaitForChild("PlayerGui")
+
+local sid = tostring(os.clock()) .. tostring(math.random(1000, 9999))
+plr:SetAttribute("coinhubsid", sid)
+
+for _, old in pgui:GetChildren() do
+    if old:IsA("ScreenGui") and (old.Name == "CoinHub" or old.Name == "CoinCollectorGui" or old.Name == "CoinHubLoading") then
+        old:Destroy()
+    end
 end
-local _0xb = true
-local _0xc = false
-local _0xd = false
-local _0xe = true
-local _0xf = 22
-local _0x10 = false
-local _0x11 = false
-local _0x12 = nil
-local _0x13 = nil
-local _0x14 = nil
-local _0x15 = nil
-local _0x16 = nil
-local _0x17 = nil
-local _0x18 = 0
-local _0x19 = os.clock()
-local _0x1a = 0
-local _0x1b = 0
-local _0x1c = {}
-local _0x1d = {}
-local _0x1e = {}
-local _0x1f = {}
-local _0x20 = {}
-local _0x21 = {}
-local _0x22 = {[string.char(67,111,105,110,95,83,101,114,118,101,114)] = true, [string.char(67,111,105,110)] = true, [string.char(83,110,111,119,84,111,107,101,110)] = true, [string.char(84,111,107,101,110)] = true}
-local _0x23 = Instance.new(string.char(83,99,114,101,101,110,71,117,105))
-_0x23.Name = string.char(67,111,105,110,72,117,98)
-_0x23.ResetOnSpawn = false
-_0x23.Parent = _0x8
-local _0x24 = Instance.new(string.char(70,114,97,109,101))
-_0x24.Size = UDim2.new(0, 210, 0, 142)
-_0x24.Position = UDim2.new(0.5, -105, 0, 60)
-_0x24.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
-_0x24.BorderSizePixel = 0
-_0x24.Active = true
-_0x24.Parent = _0x23
-local _0x25 = Instance.new(string.char(85,73,67,111,114,110,101,114))
-_0x25.CornerRadius = UDim.new(0, 8)
-_0x25.Parent = _0x24
-local _0x26 = Instance.new(string.char(85,73,83,116,114,111,107,101))
-_0x26.Color = Color3.fromRGB(52, 58, 76)
-_0x26.Thickness = 1
-_0x26.Parent = _0x24
-local _0x27 = Instance.new(string.char(84,101,120,116,66,117,116,116,111,110))
-_0x27.Size = UDim2.new(1, -38, 0, 24)
-_0x27.Position = UDim2.new(0, 6, 0, 6)
-_0x27.BackgroundColor3 = Color3.fromRGB(48, 52, 66)
-_0x27.BorderSizePixel = 0
-_0x27.Text = string.char(208,144,208,178,209,130,208,190,209,129,208,177,208,190,209,128,58,32,208,146,208,171,208,154,208,155)
-_0x27.TextColor3 = Color3.fromRGB(240, 242, 248)
-_0x27.Font = Enum.Font.GothamBold
-_0x27.TextSize = 12
-_0x27.Parent = _0x24
-local _0x28 = Instance.new(string.char(85,73,67,111,114,110,101,114))
-_0x28.CornerRadius = UDim.new(0, 6)
-_0x28.Parent = _0x27
-local _0x29 = Instance.new(string.char(84,101,120,116,66,117,116,116,111,110))
-_0x29.Size = UDim2.new(0, 24, 0, 24)
-_0x29.Position = UDim2.new(1, -30, 0, 6)
-_0x29.BackgroundColor3 = Color3.fromRGB(48, 52, 66)
-_0x29.BorderSizePixel = 0
-_0x29.Text = string.char(215,150)
-_0x29.TextColor3 = Color3.fromRGB(220, 224, 236)
-_0x29.Font = Enum.Font.GothamBold
-_0x29.TextSize = 14
-_0x29.Parent = _0x24
-local _0x2a = Instance.new(string.char(85,73,67,111,114,110,101,114))
-_0x2a.CornerRadius = UDim.new(0, 6)
-_0x2a.Parent = _0x29
-local _0x2b = Instance.new(string.char(84,101,120,116,66,117,116,116,111,110))
-_0x2b.Size = UDim2.new(1, -12, 0, 24)
-_0x2b.Position = UDim2.new(0, 6, 0, 34)
-_0x2b.BackgroundColor3 = Color3.fromRGB(48, 52, 66)
-_0x2b.BorderSizePixel = 0
-_0x2b.Text = string.char(208,144,208,189,209,130,208,184,45,208,144,208,164,208,154,58,32,208,146,208,171,208,154,208,155)
-_0x2b.TextColor3 = Color3.fromRGB(240, 242, 248)
-_0x2b.Font = Enum.Font.GothamBold
-_0x2b.TextSize = 12
-_0x2b.Parent = _0x24
-local _0x2c = Instance.new(string.char(85,73,67,111,114,110,101,114))
-_0x2c.CornerRadius = UDim.new(0, 6)
-_0x2c.Parent = _0x2b
-local _0x2d = Instance.new(string.char(84,101,120,116,66,117,116,116,111,110))
-_0x2d.Size = UDim2.new(1, -12, 0, 24)
-_0x2d.Position = UDim2.new(0, 6, 0, 62)
-_0x2d.BackgroundColor3 = Color3.fromRGB(145, 76, 210)
-_0x2d.BorderSizePixel = 0
-_0x2d.Text = string.char(208,144,208,189,209,130,208,184,45,208,164,208,187,208,184,208,189,208,179,58,32,208,146,208,154,208,155)
-_0x2d.TextColor3 = Color3.fromRGB(240, 242, 248)
-_0x2d.Font = Enum.Font.GothamBold
-_0x2d.TextSize = 12
-_0x2d.Parent = _0x24
-local _0x2e = Instance.new(string.char(85,73,67,111,114,110,101,114))
-_0x2e.CornerRadius = UDim.new(0, 6)
-_0x2e.Parent = _0x2d
-local _0x2f = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0x2f.Size = UDim2.new(0, 95, 0, 22)
-_0x2f.Position = UDim2.new(0, 8, 0, 90)
-_0x2f.BackgroundTransparency = 1
-_0x2f.Text = string.char(208,161,208,186,208,190,209,128,208,190,209,129,209,130,209,140,58)
-_0x2f.TextColor3 = Color3.fromRGB(185, 192, 212)
-_0x2f.Font = Enum.Font.GothamMedium
-_0x2f.TextSize = 12
-_0x2f.TextXAlignment = Enum.TextXAlignment.Left
-_0x2f.Parent = _0x24
-local _0x30 = Instance.new(string.char(84,101,120,116,66,111,120))
-_0x30.Size = UDim2.new(0, 96, 0, 22)
-_0x30.Position = UDim2.new(1, -102, 0, 90)
-_0x30.BackgroundColor3 = Color3.fromRGB(28, 31, 40)
-_0x30.BorderSizePixel = 0
-_0x30.Text = tostring(_0xf)
-_0x30.TextColor3 = Color3.fromRGB(240, 242, 248)
-_0x30.Font = Enum.Font.GothamBold
-_0x30.TextSize = 12
-_0x30.ClearTextOnFocus = false
-_0x30.Parent = _0x24
-local _0x31 = Instance.new(string.char(85,73,67,111,114,110,101,114))
-_0x31.CornerRadius = UDim.new(0, 5)
-_0x31.Parent = _0x30
-local _0x32 = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0x32.Size = UDim2.new(1, -16, 0, 20)
-_0x32.Position = UDim2.new(0, 8, 0, 116)
-_0x32.BackgroundTransparency = 1
-_0x32.Text = string.char(208,158,208,189,208,187,208,176,208,185,208,189,58,32,48,48,58,48,48,58,48,48,32,124,32,208,156,208,190,208,189,208,181,209,130,58,32,48)
-_0x32.TextColor3 = Color3.fromRGB(170, 178, 200)
-_0x32.Font = Enum.Font.GothamMedium
-_0x32.TextSize = 11
-_0x32.TextXAlignment = Enum.TextXAlignment.Center
-_0x32.Parent = _0x24
-local function _0x33(_0x34)
-	_0x1c[#_0x1c + 1] = _0x34
-	return _0x34
-end
-local function _0x35(_0x36)
-	local _0x37 = math.floor(_0x36)
-	local _0x38 = math.floor(_0x37 / 3600)
-	local _0x39 = math.floor((_0x37 % 3600) / 60)
-	local _0x3a = _0x37 % 60
-	return string.format(string.char(37,48,50,100,58,37,48,50,100,58,37,48,50,100), _0x38, _0x39, _0x3a)
-end
-local function _0x3b(_0x3c, _0x3d)
-	table.clear(_0x3d)
-	if not _0x3c then return end
-	for _, _0x3e in _0x3c:GetDescendants() do
-		if _0x3e:IsA(string.char(66,97,115,101,80,97,114,116)) then
-			_0x3d[#_0x3d + 1] = _0x3e
-		end
-	end
-end
-local function _0x3f(_0x40, _0x41)
-	if _0x40 == _0x7 then
-		_0x3b(_0x41, _0x21)
-		_0x33(_0x41.DescendantAdded:Connect(function(_0x42)
-			if _0x42:IsA(string.char(66,97,115,101,80,97,114,116)) then
-				_0x21[#_0x21 + 1] = _0x42
-			end
-		end))
-		return
-	end
-	local _0x43 = {}
-	_0x3b(_0x41, _0x43)
-	_0x20[_0x40] = _0x43
-	_0x33(_0x41.DescendantAdded:Connect(function(_0x44)
-		if _0x44:IsA(string.char(66,97,115,101,80,97,114,116)) then
-			_0x43[#_0x43 + 1] = _0x44
-		end
-	end))
-end
-local function _0x45(_0x46)
-	if _0x46.Character then
-		_0x3f(_0x46, _0x46.Character)
-	end
-	_0x33(_0x46.CharacterAdded:Connect(function(_0x47)
-		if _0x46 == _0x7 then
-			_0x10 = false
-			_0x1b = 0
-			_0x12 = nil
-			_0x13 = nil
-			_0x11 = false
-			_0x14 = nil
-			_0x15 = nil
-			_0x16 = nil
-			_0x17 = nil
-		end
-		_0x3f(_0x46, _0x47)
-	end))
-	if _0x46 ~= _0x7 then
-		_0x33(_0x46.CharacterRemoving:Connect(function()
-			_0x20[_0x46] = nil
-		end))
-	end
-end
-for _, _0x48 in _0x1:GetPlayers() do
-	_0x45(_0x48)
-end
-_0x33(_0x1.PlayerAdded:Connect(_0x45))
-_0x33(_0x1.PlayerRemoving:Connect(function(_0x49)
-	_0x20[_0x49] = nil
-end))
-local function _0x4a()
-	if _0x12 and _0x12.IsPlaying then
-		_0x12:Stop(0.15)
-	end
-end
-local function _0x4b()
-	_0x11 = false
-	_0x14 = nil
-	_0x15 = nil
-	_0x16 = nil
-	_0x17 = nil
-	_0x4a()
-end
-local function _0x4c(_0x4d, _0x4e)
-	if _0x13 ~= _0x4d or not _0x12 then
-		_0x13 = _0x4d
-		_0x12 = nil
-		local _0x4f = _0x4e:FindFirstChildOfClass(string.char(65,110,105,109,97,116,111,114))
-		if _0x4f then
-			local _0x50 = _0x4d:FindFirstChild(string.char(65,110,105,109,97,116,101))
-			local _0x51 = _0x50 and _0x50:FindFirstChild(string.char(119,97,108,107))
-			local _0x52 = _0x51 and _0x51:FindFirstChildWhichIsA(string.char(65,110,105,109,97,116,105,111,110))
-			if _0x52 then
-				_0x12 = _0x4f:LoadAnimation(_0x52)
-				_0x12.Looped = true
-			end
-		end
-	end
-	if _0x12 then
-		if not _0x12.IsPlaying then
-			_0x12:Play(0.12)
-		end
-		_0x12:AdjustSpeed(math.clamp(_0xf / 16, 0.5, 4))
-	end
-end
-local function _0x53(_0x54)
-	_0xc = _0x54
-	_0x27.Text = _0x54 and string.char(208,144,208,178,209,130,208,190,209,129,208,177,208,190,209,128,58,32,208,146,208,154,208,155) or string.char(208,144,208,178,209,130,208,190,209,129,208,177,208,190,209,128,58,32,208,146,208,171,208,154,208,155)
-	_0x27.BackgroundColor3 = _0x54 and Color3.fromRGB(46, 175, 110) or Color3.fromRGB(48, 52, 66)
-	if not _0x54 then
-		_0x4b()
-	end
-end
-_0x27.MouseButton1Click:Connect(function()
-	_0x53(not _0xc)
-end)
-_0x2b.MouseButton1Click:Connect(function()
-	_0xd = not _0xd
-	_0x2b.Text = _0xd and string.char(208,144,208,189,209,130,208,184,45,208,144,208,164,208,154,58,32,208,146,208,154,208,155) or string.char(208,144,208,189,209,130,208,184,45,208,144,208,164,208,154,58,32,208,146,208,171,208,154,208,155)
-	_0x2b.BackgroundColor3 = _0xd and Color3.fromRGB(66, 122, 224) or Color3.fromRGB(48, 52, 66)
-end)
-_0x2d.MouseButton1Click:Connect(function()
-	_0xe = not _0xe
-	_0x2d.Text = _0xe and string.char(208,144,208,189,209,130,208,184,45,208,164,208,187,208,184,208,189,208,179,58,32,208,146,208,154,208,155) or string.char(208,144,208,189,209,130,208,184,45,208,164,208,187,208,184,208,189,208,179,58,32,208,146,208,171,208,154,208,155)
-	_0x2d.BackgroundColor3 = _0xe and Color3.fromRGB(145, 76, 210) or Color3.fromRGB(48, 52, 66)
-end)
-_0x33(_0x7.Idled:Connect(function()
-	if not _0xd then return end
-	local _0x55 = _0x2.CurrentCamera
-	_0x6:Button2Down(Vector2.new(0, 0), _0x55 and _0x55.CFrame or CFrame.new())
-	task.wait(0.8)
-	_0x6:Button2Up(Vector2.new(0, 0), _0x55 and _0x55.CFrame or CFrame.new())
-end))
-_0x30.FocusLost:Connect(function()
-	local _0x56 = tonumber(_0x30.Text:gsub(string.char(44), string.char(46)))
-	if _0x56 and _0x56 > 0 then
-		_0xf = math.clamp(_0x56, 4, 300)
-	end
-	_0x30.Text = tostring(_0xf)
-end)
-local _0x57 = false
-local _0x58
-local _0x59
-_0x33(_0x24.InputBegan:Connect(function(_0x5a)
-	if _0x5a.UserInputType == Enum.UserInputType.MouseButton1 or _0x5a.UserInputType == Enum.UserInputType.Touch then
-		_0x57 = true
-		_0x58 = _0x5a.Position
-		_0x59 = _0x24.Position
-	end
-end))
-_0x33(_0x4.InputEnded:Connect(function(_0x5b)
-	if _0x5b.UserInputType == Enum.UserInputType.MouseButton1 or _0x5b.UserInputType == Enum.UserInputType.Touch then
-		_0x57 = false
-	end
-end))
-_0x33(_0x4.InputChanged:Connect(function(_0x5c)
-	if _0x57 and (_0x5c.UserInputType == Enum.UserInputType.MouseMovement or _0x5c.UserInputType == Enum.UserInputType.Touch) then
-		local _0x5d = _0x5c.Position - _0x58
-		_0x24.Position = UDim2.new(_0x59.X.Scale, _0x59.X.Offset + _0x5d.X, _0x59.Y.Scale, _0x59.Y.Offset + _0x5d.Y)
-	end
-end))
-local function _0x5e()
-	if not _0xb then return end
-	_0xb = false
-	_0xc = false
-	_0xd = false
-	_0xe = false
-	_0x4b()
-	for _, _0x5f in _0x1c do
-		_0x5f:Disconnect()
-	end
-	table.clear(_0x1c)
-	table.clear(_0x20)
-	table.clear(_0x21)
-	if _0x23.Parent then
-		_0x23:Destroy()
-	end
-end
-_0x29.MouseButton1Click:Connect(_0x5e)
-_0x33(_0x7:GetAttributeChangedSignal(string.char(99,111,105,110,104,117,98,115,105,100)):Connect(function()
-	if _0x7:GetAttribute(string.char(99,111,105,110,104,117,98,115,105,100)) ~= _0x9 then
-		_0x5e()
-	end
-end))
-_0x33(_0x5.Stepped:Connect(function()
-	if _0x11 then
-		for _0x60 = 1, #_0x21 do
-			local _0x61 = _0x21[_0x60]
-			if _0x61.Parent and _0x61.CanCollide then
-				_0x61.CanCollide = false
-			end
-		end
-	end
-	if _0xe then
-		for _, _0x62 in _0x20 do
-			for _0x63 = 1, #_0x62 do
-				local _0x64 = _0x62[_0x63]
-				if _0x64.Parent then
-					if _0x64.CanCollide then
-						_0x64.CanCollide = false
-					end
-					if _0x64.AssemblyLinearVelocity.Magnitude > 50 or _0x64.AssemblyAngularVelocity.Magnitude > 50 then
-						_0x64.AssemblyLinearVelocity = Vector3.zero
-						_0x64.AssemblyAngularVelocity = Vector3.zero
-					end
-				end
-			end
-		end
-		local _0x65 = _0x7.Character
-		local _0x66 = _0x65 and _0x65:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
-		if _0x66 and (_0x66.AssemblyLinearVelocity.Magnitude > 80 or _0x66.AssemblyAngularVelocity.Magnitude > 80) then
-			_0x66.AssemblyLinearVelocity = Vector3.zero
-			_0x66.AssemblyAngularVelocity = Vector3.zero
-		end
-	end
-end))
-local function _0x67()
-	local _0x68 = _0x7.Character
-	if not _0x68 then return nil, nil, nil end
-	return _0x68, _0x68:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100)), _0x68:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
-end
-local function _0x69()
-	local _0x6a, _0x6b, _0x6c = _0x67()
-	if not _0x6b or not _0x6c or _0x6b.Health <= 0 then return false end
-	local _0x6d = _0x7:FindFirstChild(string.char(65,108,105,118,101)) or _0x6a:FindFirstChild(string.char(65,108,105,118,101))
-	if _0x6d and _0x6d:IsA(string.char(66,111,111,108,86,97,108,117,101)) and not _0x6d.Value then return false end
-	local _0x6e = _0x7:GetAttribute(string.char(65,108,105,118,101))
-	if _0x6e == nil then _0x6e = _0x6a:GetAttribute(string.char(65,108,105,118,101)) end
-	if _0x6e == false then return false end
-	return true
-end
-local function _0x6f(_0x70)
-	if _0x70.Name == string.char(67,111,105,110,67,111,110,116,97,105,110,101,114) then
-		_0x1d[_0x70] = true
-	elseif _0x22[_0x70.Name] and (_0x70:IsA(string.char(66,97,115,101,80,97,114,116)) or _0x70:IsA(string.char(77,111,100,101,108))) then
-		_0x1e[_0x70] = true
-	end
-end
-local function _0x71(_0x72)
-	_0x1d[_0x72] = nil
-	_0x1e[_0x72] = nil
-	_0x1f[_0x72] = nil
-end
-for _, _0x73 in _0x2:GetDescendants() do
-	_0x6f(_0x73)
-end
-_0x33(_0x2.DescendantAdded:Connect(_0x6f))
-_0x33(_0x2.DescendantRemoving:Connect(_0x71))
-local function _0x74(_0x75)
-	if _0x75:GetAttribute(string.char(67,111,108,108,101,99,116,101,100)) == true then return nil end
-	if _0x75:IsA(string.char(66,97,115,101,80,97,114,116)) then
-		if _0x75:FindFirstChildOfClass(string.char(84,111,117,99,104,84,114,97,110,115,109,105,116,116,101,114)) or _0x75.Transparency < 1 then
-			return _0x75
-		end
-		return nil
-	end
-	if _0x75:IsA(string.char(77,111,100,101,108)) then
-		local _0x76
-		for _, _0x77 in _0x75:GetDescendants() do
-			if _0x77:IsA(string.char(66,97,115,101,80,97,114,116)) then
-				if _0x77:FindFirstChildOfClass(string.char(84,111,117,99,104,84,114,97,110,115,109,105,116,116,101,114)) then return _0x77 end
-				if _0x77.Transparency < 1 then _0x76 = _0x76 or _0x77 end
-			end
-		end
-		return _0x76
-	end
-	return nil
-end
-local function _0x78(_0x79)
-	local _0x7a = os.clock()
-	local _0x7b, _0x7c, _0x7d = nil, nil, math.huge
-	local function _0x7e(_0x7f)
-		if not _0x7f:IsDescendantOf(_0x2) then return end
-		if (_0x1f[_0x7f] or 0) > _0x7a then return end
-		local _0x80 = _0x74(_0x7f)
-		if not _0x80 then return end
-		local _0x81 = (_0x80.Position - _0x79).Magnitude
-		if _0x81 < _0x7d then
-			_0x7b, _0x7c, _0x7d = _0x7f, _0x80, _0x81
-		end
-	end
-	for _0x82 in _0x1d do
-		if _0x82:IsDescendantOf(_0x2) then
-			for _, _0x83 in _0x82:GetChildren() do
-				_0x7e(_0x83)
-			end
-		else
-			_0x1d[_0x82] = nil
-		end
-	end
-	for _0x84 in _0x1e do
-		if _0x84:IsDescendantOf(_0x2) then
-			_0x7e(_0x84)
-		else
-			_0x1e[_0x84] = nil
-		end
-	end
-	return _0x7b, _0x7c, _0x7d
-end
+
+-- ============================================================================
+-- CONFIG
+-- ============================================================================
+local running      = true
+local enabled      = false
+local undermap     = false
+local avoidplayers = true
+local antiafk      = false
+local antifling    = true
+local speed        = 28
+local avoidradius  = 10
+local maxplayers   = 1
+local yoffset      = -6
+local safezoneoffset = 2000
+local clusterradius  = 3
+local resetmode    = "reset"
+
+-- ============================================================================
+-- STATE
+-- ============================================================================
+local bagfull      = false
+local noclip       = false
+local collapsed    = false
+local walktrack    = nil
+local lobbypos     = nil
+local arenapos     = nil
+local holdpos      = nil
+local curchar      = nil
+local lastanimspeed = 0
+local mychar       = nil
+local myhum        = nil
+local myroot       = nil
+local targetcoin   = nil
+local targetpart   = nil
+local curpos       = nil
+local lastcheckpos = nil
+local lastcheckt   = 0
+local holdt        = 0
+local lastscant    = 0
+local lastcrowdt   = 0
+local laststatt    = 0
+local respawnt     = 0
+local starttime    = os.clock()
+local totalcoins   = 0
+local lastbag      = 0
+local undermapPhase = "approach"
+local returnpos    = nil
+local clustermode  = false
+local safepos      = nil
+local wasalive     = nil
+local aliveApplied = false
+
+local conns      = {}
+local charconns  = {}
+local plrconns   = {}
+local contconns  = {}
+local containers = {}
+local coins      = {}
+local coinparts  = {}
+local failed     = {}
+local otherparts = {}
+local otherdata  = {}
+local otherroots = {}
+local myparts    = {}
+local names = {Coin_Server = true, Coin = true, SnowToken = true, Token = true}
+
+-- role tracking
+local roles = {}
+local dead  = {}
+
+-- ============================================================================
+-- COLORS
+-- ============================================================================
+local C_PANEL    = Color3.fromRGB(22, 25, 33)
+local C_PANEL2   = Color3.fromRGB(28, 32, 42)
+local C_STROKE   = Color3.fromRGB(50, 56, 72)
+local C_TEXT     = Color3.fromRGB(240, 242, 248)
+local C_MUTED    = Color3.fromRGB(140, 150, 170)
+local C_ACCENT   = Color3.fromRGB(74, 158, 255)
+local C_SUCCESS  = Color3.fromRGB(46, 175, 110)
+local C_OFF      = Color3.fromRGB(44, 48, 62)
+
+-- ============================================================================
+-- LOADING SCREEN
+-- ============================================================================
+local loadgui = Instance.new("ScreenGui")
+loadgui.Name = "CoinHubLoading"
+loadgui.IgnoreGuiInset = true
+loadgui.DisplayOrder = 100
+loadgui.ResetOnSpawn = false
+loadgui.Parent = pgui
+
+local loadbg = Instance.new("Frame")
+loadbg.Size = UDim2.new(1, 0, 1, 0)
+loadbg.BackgroundColor3 = Color3.fromRGB(14, 16, 22)
+loadbg.BorderSizePixel = 0
+loadbg.Parent = loadgui
+
+local loadtitle = Instance.new("TextLabel")
+loadtitle.Size = UDim2.new(0, 320, 0, 70)
+loadtitle.Position = UDim2.new(0.5, -160, 0.5, -110)
+loadtitle.BackgroundTransparency = 1
+loadtitle.Text = "CoinHub"
+loadtitle.TextColor3 = C_TEXT
+loadtitle.Font = Enum.Font.GothamBlack
+loadtitle.TextSize = 52
+loadtitle.Parent = loadbg
+
+local loadsub = Instance.new("TextLabel")
+loadsub.Size = UDim2.new(0, 320, 0, 24)
+loadsub.Position = UDim2.new(0.5, -160, 0.5, -26)
+loadsub.BackgroundTransparency = 1
+loadsub.Text = "Загрузка..."
+loadsub.TextColor3 = C_MUTED
+loadsub.Font = Enum.Font.GothamMedium
+loadsub.TextSize = 15
+loadsub.Parent = loadbg
+
+local loadbarBg = Instance.new("Frame")
+loadbarBg.Size = UDim2.new(0, 260, 0, 5)
+loadbarBg.Position = UDim2.new(0.5, -130, 0.5, 10)
+loadbarBg.BackgroundColor3 = Color3.fromRGB(30, 34, 46)
+loadbarBg.BorderSizePixel = 0
+loadbarBg.Parent = loadbg
+local loadbarBgC = Instance.new("UICorner")
+loadbarBgC.CornerRadius = UDim.new(1, 0)
+loadbarBgC.Parent = loadbarBg
+
+local loadbarFill = Instance.new("Frame")
+loadbarFill.Size = UDim2.new(0, 0, 1, 0)
+loadbarFill.BackgroundColor3 = C_ACCENT
+loadbarFill.BorderSizePixel = 0
+loadbarFill.Parent = loadbarBg
+local loadbarFillC = Instance.new("UICorner")
+loadbarFillC.CornerRadius = UDim.new(1, 0)
+loadbarFillC.Parent = loadbarFill
+
 task.spawn(function()
-	local _0x85 = _0x3:FindFirstChild(string.char(82,101,109,111,116,101,115)) or _0x3:WaitForChild(string.char(82,101,109,111,116,101,115), 15)
-	if not _0x85 or not _0xb then return end
-	local _0x86 = _0x85:FindFirstChild(string.char(71,97,109,101,112,108,97,121)) or _0x85:WaitForChild(string.char(71,97,109,101,112,108,97,121), 15)
-	if not _0x86 or not _0xb then return end
-	local _0x87 = _0x86:FindFirstChild(string.char(67,111,105,110,67,111,108,108,101,99,116,101,100)) or _0x86:WaitForChild(string.char(67,111,105,110,67,111,108,108,101,99,116,101,100), 15)
-	if not _0x87 or not _0x87:IsA(string.char(82,101,109,111,116,101,69,118,101,110,116)) or not _0xb then return end
-	_0x33(_0x87.OnClientEvent:Connect(function(_, _0x88, _0x89)
-		local _0x8a = tonumber(_0x88)
-		local _0x8b = tonumber(_0x89)
-		if _0x8a then
-			if _0x8a > _0x1b then
-				_0x1a += (_0x8a - _0x1b)
-			else
-				_0x1a += 1
-			end
-			_0x1b = _0x8a
-		else
-			_0x1a += 1
-		end
-		if _0x8a and _0x8b and _0x8b > 0 and _0x8a >= _0x8b then
-			_0x10 = true
-		end
-	end))
+    for i = 0, 100 do
+        loadbarFill.Size = UDim2.new(i / 100, 0, 1, 0)
+        task.wait(0.018)
+    end
+    loadsub.Text = "Готово"
+    task.wait(0.35)
+    local ti = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    tween:Create(loadbg, ti, {BackgroundTransparency = 1}):Play()
+    tween:Create(loadtitle, ti, {TextTransparency = 1}):Play()
+    tween:Create(loadsub, ti, {TextTransparency = 1}):Play()
+    tween:Create(loadbarBg, ti, {BackgroundTransparency = 1}):Play()
+    tween:Create(loadbarFill, ti, {BackgroundTransparency = 1}):Play()
+    task.wait(0.55)
+    loadgui:Destroy()
 end)
-task.spawn(function()
-	while _0xb do
-		_0x32.Text = string.char(208,158,208,189,208,187,208,176,208,185,208,189,58,32) .. _0x35(os.clock() - _0x19) .. string.char(32,124,32,208,156,208,190,208,189,208,181,209,130,58,32) .. tostring(_0x1a)
-		task.wait(1)
-	end
-end)
-while _0xb do
-	local _0x8c = math.min(_0x5.Heartbeat:Wait(), 0.1)
-	if _0xc and _0x69() then
-		local _0x8d, _0x8e, _0x8f = _0x67()
-		if _0x10 then
-			_0x10 = false
-			_0x4b()
-			_0x8e.Health = 0
-			task.wait(0.8)
-		else
-			if not _0x14 or not _0x15 or not _0x14:IsDescendantOf(_0x2) or not _0x74(_0x14) then
-				_0x14, _0x15 = _0x78(_0x8f.Position)
-				_0x16 = _0x8f.Position
-				_0x17 = _0x16
-				_0x18 = os.clock()
-			end
-			if _0x14 and _0x15 then
-				_0x11 = true
-				_0x4c(_0x8d, _0x8e)
-				if not _0x16 then
-					_0x16 = _0x8f.Position
-				end
-				if _0x8e.Sit then
-					_0x8e.Sit = false
-				end
-				local _0x90 = _0x15.Position
-				local _0x91 = _0x90 - _0x16
-				local _0x92 = _0x91.Magnitude
-				local _0x93 = _0xf * _0x8c
-				_0x16 = _0x92 <= _0x93 and _0x90 or (_0x16 + _0x91.Unit * _0x93)
-				local _0x94 = Vector3.new(_0x90.X, _0x16.Y, _0x90.Z)
-				if (_0x94 - _0x16).Magnitude > 0.05 then
-					_0x8f.CFrame = CFrame.lookAt(_0x16, _0x94)
-				else
-					_0x8f.CFrame = CFrame.new(_0x16) * (_0x8f.CFrame - _0x8f.CFrame.Position)
-				end
-				_0x8f.AssemblyLinearVelocity = Vector3.zero
-				_0x8f.AssemblyAngularVelocity = Vector3.zero
-				if os.clock() - _0x18 > 1 then
-					if _0x17 and (_0x8f.Position - _0x17).Magnitude < 1.5 and _0x92 > 3 then
-						_0x1f[_0x14] = os.clock() + 3
-						_0x14 = nil
-						_0x15 = nil
-						_0x16 = nil
-					else
-						_0x17 = _0x8f.Position
-						_0x18 = os.clock()
-					end
-				end
-				if _0x92 <= _0x93 + 0.5 then
-					_0x14 = nil
-					_0x15 = nil
-					_0x16 = nil
-				end
-			else
-				_0x4b()
-			end
-		end
-	else
-		_0x4b()
-	end
+
+-- ============================================================================
+-- MAIN GUI
+-- ============================================================================
+local gui = Instance.new("ScreenGui")
+gui.Name = "CoinHub"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 50
+gui.Parent = pgui
+
+local function mkcorner(p, r)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, r)
+    c.Parent = p
 end
+
+local function mkstroke(p, color, thick)
+    local s = Instance.new("UIStroke")
+    s.Color = color or C_STROKE
+    s.Thickness = thick or 1
+    s.Parent = p
+    return s
+end
+
+local function mkbtn(parent, text, pos, size, bg, cb)
+    local b = Instance.new("TextButton")
+    b.Size = size
+    b.Position = pos
+    b.BackgroundColor3 = bg
+    b.BorderSizePixel = 0
+    b.Text = text
+    b.TextColor3 = C_TEXT
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 12
+    b.AutoButtonColor = false
+    b.Parent = parent
+    mkcorner(b, 6)
+    if cb then
+        b.MouseButton1Click:Connect(function() cb(b) end)
+    end
+    return b
+end
+
+-- dynamic island
+local island = Instance.new("Frame")
+island.Name = "DynamicIsland"
+island.Size = UDim2.new(0, 220, 0, 30)
+island.Position = UDim2.new(0.5, -110, 0, 12)
+island.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
+island.BorderSizePixel = 0
+island.Parent = gui
+mkcorner(island, 15)
+mkstroke(island, Color3.fromRGB(42, 48, 62), 1)
+
+local islandDot = Instance.new("Frame")
+islandDot.Size = UDim2.new(0, 7, 0, 7)
+islandDot.Position = UDim2.new(0, 10, 0.5, -3.5)
+islandDot.BackgroundColor3 = Color3.fromRGB(100, 110, 130)
+islandDot.BorderSizePixel = 0
+islandDot.Parent = island
+mkcorner(islandDot, 4)
+
+local islandTime = Instance.new("TextLabel")
+islandTime.Size = UDim2.new(0.5, -14, 1, 0)
+islandTime.Position = UDim2.new(0, 22, 0, 0)
+islandTime.BackgroundTransparency = 1
+islandTime.Text = "00:00:00"
+islandTime.TextColor3 = Color3.fromRGB(200, 210, 230)
+islandTime.Font = Enum.Font.GothamBold
+islandTime.TextSize = 13
+islandTime.TextXAlignment = Enum.TextXAlignment.Left
+islandTime.Parent = island
+
+local islandCoins = Instance.new("TextLabel")
+islandCoins.Size = UDim2.new(0.5, -8, 1, 0)
+islandCoins.Position = UDim2.new(0.5, 0, 0, 0)
+islandCoins.BackgroundTransparency = 1
+islandCoins.Text = "0 монет"
+islandCoins.TextColor3 = Color3.fromRGB(255, 200, 60)
+islandCoins.Font = Enum.Font.GothamBold
+islandCoins.TextSize = 13
+islandCoins.TextXAlignment = Enum.TextXAlignment.Right
+islandCoins.Parent = island
+
+-- main frame
+local frame = Instance.new("Frame")
+frame.Name = "MainFrame"
+frame.Size = UDim2.new(0, 260, 0, 340)
+frame.Position = UDim2.new(0.5, -130, 0, 52)
+frame.BackgroundColor3 = C_PANEL
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Parent = gui
+mkcorner(frame, 10)
+mkstroke(frame, C_STROKE, 1)
+
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 34)
+header.BackgroundTransparency = 1
+header.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -70, 1, 0)
+title.Position = UDim2.new(0, 12, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "CoinHub"
+title.TextColor3 = C_TEXT
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 15
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = header
+
+local minbtn = mkbtn(header, "-", UDim2.new(1, -56, 0, 5), UDim2.new(0, 22, 0, 24), C_OFF)
+minbtn.TextSize = 14
+
+local closebtn = mkbtn(header, "×", UDim2.new(1, -30, 0, 5), UDim2.new(0, 22, 0, 24), C_OFF)
+closebtn.TextSize = 14
+
+local body = Instance.new("Frame")
+body.Size = UDim2.new(1, 0, 1, -34)
+body.Position = UDim2.new(0, 0, 0, 34)
+body.BackgroundTransparency = 1
+body.Parent = frame
+
+local layoutY = 0
+local function nextY(h, gap)
+    gap = gap or 4
+    local y = layoutY
+    layoutY = layoutY + h + gap
+    return y
+end
+
+local toggle = mkbtn(body, "Автосбор: ВЫКЛ", UDim2.new(0, 8, 0, nextY(28, 6)), UDim2.new(1, -16, 0, 28), C_OFF)
+
+local modeRowY = nextY(24, 6)
+local modeNormalBtn = mkbtn(body, "Обычный", UDim2.new(0, 8, 0, modeRowY), UDim2.new(0.5, -10, 0, 24), C_OFF)
+local modeUnderBtn  = mkbtn(body, "Под землей", UDim2.new(0.5, 2, 0, modeRowY), UDim2.new(0.5, -10, 0, 24), C_OFF)
+
+local resetRowY = nextY(24, 6)
+local resetResetBtn = mkbtn(body, "Авто-Ресет", UDim2.new(0, 8, 0, resetRowY), UDim2.new(0.5, -10, 0, 24), C_ACCENT)
+local resetFlingBtn = mkbtn(body, "Флинг мардера", UDim2.new(0.5, 2, 0, resetRowY), UDim2.new(0.5, -10, 0, 24), C_OFF)
+
+layoutY = layoutY + 4
+
+local optAvoid = mkbtn(body, "Обход игроков: ВКЛ", UDim2.new(0, 8, 0, nextY(24, 4)), UDim2.new(1, -16, 0, 24), Color3.fromRGB(38, 158, 182))
+local optAfk   = mkbtn(body, "Анти-АФК: ВЫКЛ",     UDim2.new(0, 8, 0, nextY(24, 4)), UDim2.new(1, -16, 0, 24), C_OFF)
+local optFling = mkbtn(body, "Анти-Флинг: ВКЛ",     UDim2.new(0, 8, 0, nextY(24, 4)), UDim2.new(1, -16, 0, 24), Color3.fromRGB(145, 76, 210))
+
+layoutY = layoutY + 4
+
+local function mkinput(label, getter, setter)
+    local y = nextY(20, 2)
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(0, 120, 0, 20)
+    lbl.Position = UDim2.new(0, 12, 0, y)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = label
+    lbl.TextColor3 = C_MUTED
+    lbl.Font = Enum.Font.GothamMedium
+    lbl.TextSize = 11
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent = body
+
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(0, 92, 0, 20)
+    box.Position = UDim2.new(1, -104, 0, y)
+    box.BackgroundColor3 = C_PANEL2
+    box.BorderSizePixel = 0
+    box.Text = tostring(getter())
+    box.TextColor3 = C_TEXT
+    box.Font = Enum.Font.GothamBold
+    box.TextSize = 11
+    box.ClearTextOnFocus = false
+    box.Parent = body
+    mkcorner(box, 5)
+
+    box.FocusLost:Connect(function()
+        local raw = box.Text:gsub(",", ".")
+        local n = tonumber(raw)
+        if n and n == n then
+            box.Text = tostring(setter(n))
+        else
+            box.Text = tostring(getter())
+        end
+    end)
+    return box
+end
+
+mkinput("Скорость:", function() return speed end, function(n)
+    speed = math.clamp(n, 4, 300)
+    return speed
+end)
+
+mkinput("Радиус игроков:", function() return avoidradius end, function(n)
+    avoidradius = math.clamp(n, 2, 200)
+    lastscant = 0
+    return avoidradius
+end)
+
+mkinput("Макс. игроков:", function() return maxplayers end, function(n)
+    maxplayers = math.clamp(math.floor(n), 1, 30)
+    lastscant = 0
+    return maxplayers
+end)
+
+mkinput("Смещение Y:", function() return yoffset end, function(n)
+    yoffset = math.clamp(n, -25, 5)
+    if undermap and enabled and isalive and isalive() and arenapos then
+        holdpos = Vector3.new(arenapos.X, arenapos.Y + yoffset, arenapos.Z)
+        curpos = nil
+    end
+    targetcoin = nil
+    targetpart = nil
+    holdt = 0
+    lastscant = 0
+    return yoffset
+end)
+
+local statlbl = Instance.new("TextLabel")
+statlbl.Size = UDim2.new(1, -16, 0, 20)
+statlbl.Position = UDim2.new(0, 8, 0, layoutY + 2)
+statlbl.BackgroundTransparency = 1
+statlbl.Text = "Онлайн: 00:00:00 | Монет: 0"
+statlbl.TextColor3 = C_MUTED
+statlbl.Font = Enum.Font.GothamMedium
+statlbl.TextSize = 10
+statlbl.TextXAlignment = Enum.TextXAlignment.Center
+statlbl.Parent = body
+
+frame.Size = UDim2.new(0, 260, 0, 34 + layoutY + 24)
+
+-- ============================================================================
+-- HELPERS
+-- ============================================================================
+local function addconn(c)
+    conns[#conns + 1] = c
+    return c
+end
+
+local function fmttime(sec)
+    local s = math.floor(sec)
+    return string.format("%02d:%02d:%02d", math.floor(s / 3600), math.floor((s % 3600) / 60), s % 60)
+end
+
+local function stopwalk()
+    if walktrack and walktrack.IsPlaying then
+        walktrack:Stop(0.15)
+    end
+end
+
+local function clearstate()
+    noclip = false
+    targetcoin = nil
+    targetpart = nil
+    curpos = nil
+    lastcheckpos = nil
+    holdt = 0
+    undermapPhase = "approach"
+    returnpos = nil
+    clustermode = false
+    stopwalk()
+end
+
+-- ============================================================================
+-- CHARACTER BINDING
+-- ============================================================================
+local function unbindchar(p)
+    local list = charconns[p]
+    if list then
+        for i = 1, #list do list[i]:Disconnect() end
+        charconns[p] = nil
+    end
+    if p == plr then
+        table.clear(myparts)
+        mychar = nil
+        myhum = nil
+        myroot = nil
+        walktrack = nil
+        curchar = nil
+        lastanimspeed = 0
+    else
+        otherparts[p] = nil
+        otherdata[p] = nil
+    end
+end
+
+local function bindchar(p, char)
+    unbindchar(p)
+    local list = {}
+    local entry = {}
+    local isme = p == plr
+    if isme then
+        mychar = char
+        myparts = list
+    else
+        otherparts[p] = list
+        otherdata[p] = entry
+    end
+    local function reg(d)
+        if d:IsA("BasePart") then
+            list[#list + 1] = d
+            if d.Name == "HumanoidRootPart" then
+                if isme then myroot = d else entry.root = d end
+            end
+        elseif d:IsA("Humanoid") then
+            if isme then myhum = d else entry.hum = d end
+        end
+    end
+    for _, d in char:GetDescendants() do reg(d) end
+    charconns[p] = {char.DescendantAdded:Connect(reg)}
+end
+
+local isalive
+local applyalivestate
+local applydeadstate
+
+local function captureLobby()
+    if myroot and myroot.Parent then
+        local pos = myroot.Position
+        if not lobbypos and pos.Y < 1000 then
+            lobbypos = pos
+        end
+    end
+end
+
+local function hookplayer(p)
+    if p.Character then bindchar(p, p.Character) end
+    local pconns = {}
+    plrconns[p] = pconns
+    pconns[1] = p.CharacterAdded:Connect(function(char)
+        bindchar(p, char)
+        if p == plr then
+            bagfull = false
+            lastbag = 0
+            respawnt = 0
+            safepos = nil
+            aliveApplied = false
+            clearstate()
+            task.delay(0.3, captureLobby)
+            task.defer(function()
+                task.wait(0.5)
+                if undermap and enabled then
+                    if isalive and isalive() then
+                        applyalivestate()
+                    else
+                        applydeadstate()
+                    end
+                end
+            end)
+        end
+    end)
+    pconns[2] = p.CharacterRemoving:Connect(function()
+        unbindchar(p)
+    end)
+end
+
+for _, p in players:GetPlayers() do hookplayer(p) end
+addconn(players.PlayerAdded:Connect(hookplayer))
+addconn(players.PlayerRemoving:Connect(function(p)
+    unbindchar(p)
+    local pconns = plrconns[p]
+    if pconns then
+        for i = 1, #pconns do pconns[i]:Disconnect() end
+        plrconns[p] = nil
+    end
+end))
+
+-- ============================================================================
+-- ROLE TRACKING — PlayerDataChanged remote
+-- ============================================================================
+task.spawn(function()
+    local rem = rs:FindFirstChild("Remotes") or rs:WaitForChild("Remotes", 15)
+    if not rem or not running then return end
+    local gp = rem:FindFirstChild("Gameplay") or rem:WaitForChild("Gameplay", 15)
+    if not gp or not running then return end
+    local ev = gp:FindFirstChild("PlayerDataChanged") or gp:WaitForChild("PlayerDataChanged", 15)
+    if not ev or not ev:IsA("RemoteEvent") or not running then return end
+    addconn(ev.OnClientEvent:Connect(function(data)
+        if type(data) ~= "table" then return end
+        local newr, newd = {}, {}
+        for _, info in pairs(data) do
+            if type(info) == "table" and info.UserId then
+                newr[info.UserId] = info.Role
+                newd[info.UserId] = info.Dead
+            end
+        end
+        roles, dead = newr, newd
+    end))
+end)
+
+-- ============================================================================
+-- WALK ANIMATION
+-- ============================================================================
+local function playwalk(char, hum)
+    if curchar ~= char or not walktrack then
+        curchar = char
+        walktrack = nil
+        lastanimspeed = 0
+        local animator = hum:FindFirstChildOfClass("Animator")
+        local animscript = animator and char:FindFirstChild("Animate")
+        local walkfolder = animscript and animscript:FindFirstChild("walk")
+        local walkanim = walkfolder and walkfolder:FindFirstChildWhichIsA("Animation")
+        if walkanim then
+            walktrack = animator:LoadAnimation(walkanim)
+            walktrack.Looped = true
+        end
+    end
+    if walktrack then
+        local aspd = math.clamp(speed / 16, 0.5, 4)
+        if not walktrack.IsPlaying then
+            walktrack:Play(0.12)
+            walktrack:AdjustSpeed(aspd)
+            lastanimspeed = aspd
+        elseif aspd ~= lastanimspeed then
+            walktrack:AdjustSpeed(aspd)
+            lastanimspeed = aspd
+        end
+    end
+end
+
+-- ============================================================================
+-- ALIVE / DEAD STATE
+-- ============================================================================
+isalive = function()
+    if not mychar or not myhum or not myroot or not myhum.Parent or not myroot.Parent or myhum.Health <= 0 then
+        return false
+    end
+    local av = plr:FindFirstChild("Alive") or mychar:FindFirstChild("Alive")
+    if av and av:IsA("BoolValue") then
+        return av.Value == true
+    end
+    local aa = plr:GetAttribute("Alive")
+    if aa == nil then aa = mychar:GetAttribute("Alive") end
+    return aa == true
+end
+
+applydeadstate = function()
+    if myroot and myroot.Parent then
+        local p = myroot.Position
+        if not lobbypos and p.Y < 1000 then
+            lobbypos = p
+        end
+        local base = lobbypos or p
+        safepos = Vector3.new(base.X, base.Y + safezoneoffset, base.Z)
+        curpos = nil
+        holdpos = nil
+        myroot.CFrame = CFrame.new(safepos)
+        myroot.AssemblyLinearVelocity = Vector3.zero
+        myroot.AssemblyAngularVelocity = Vector3.zero
+    end
+    targetcoin = nil
+    targetpart = nil
+    holdt = 0
+    undermapPhase = "approach"
+    returnpos = nil
+    clustermode = false
+    aliveApplied = false
+end
+
+applyalivestate = function()
+    local pos = myroot and myroot.Position
+    if pos then
+        if not holdpos or pos.Y > holdpos.Y then
+            arenapos = pos
+        end
+    end
+    local base = arenapos or lobbypos or pos
+    if myroot and myroot.Parent and base then
+        local target = Vector3.new(base.X, base.Y + yoffset, base.Z)
+        myroot.CFrame = CFrame.new(target)
+        curpos = target
+        holdpos = target
+        myroot.AssemblyLinearVelocity = Vector3.zero
+        myroot.AssemblyAngularVelocity = Vector3.zero
+    end
+    lastscant = 0
+    undermapPhase = "approach"
+    returnpos = nil
+    clustermode = false
+    targetcoin = nil
+    targetpart = nil
+    holdt = 0
+    aliveApplied = true
+end
+
+-- ============================================================================
+-- TOGGLE HANDLERS
+-- ============================================================================
+local function setenabled(v)
+    enabled = v
+    toggle.Text = v and "Автосбор: ВКЛ" or "Автосбор: ВЫКЛ"
+    toggle.BackgroundColor3 = v and C_SUCCESS or C_OFF
+    islandDot.BackgroundColor3 = v and C_SUCCESS or Color3.fromRGB(100, 110, 130)
+    if not v then
+        clearstate()
+        holdpos = nil
+        if undermap and arenapos and myroot and myroot.Parent then
+            myroot.CFrame = CFrame.new(arenapos)
+            myroot.AssemblyLinearVelocity = Vector3.zero
+            myroot.AssemblyAngularVelocity = Vector3.zero
+        end
+    else
+        if undermap then
+            if isalive() then
+                applyalivestate()
+            else
+                applydeadstate()
+            end
+        end
+    end
+end
+
+toggle.MouseButton1Click:Connect(function()
+    setenabled(not enabled)
+end)
+
+local function setmode(under)
+    local wasUnder = undermap
+    undermap = under
+    modeNormalBtn.BackgroundColor3 = under and C_OFF or C_ACCENT
+    modeUnderBtn.BackgroundColor3  = under and C_ACCENT or C_OFF
+    curpos = nil
+    undermapPhase = "approach"
+    returnpos = nil
+    clustermode = false
+    targetcoin = nil
+    targetpart = nil
+    holdt = 0
+    aliveApplied = false
+    if under and not wasUnder then
+        if enabled then
+            if isalive() then
+                applyalivestate()
+            else
+                applydeadstate()
+            end
+        end
+    elseif not under and wasUnder then
+        safepos = nil
+        holdpos = nil
+        if enabled and isalive() and myroot and arenapos then
+            myroot.CFrame = CFrame.new(arenapos)
+            myroot.AssemblyLinearVelocity = Vector3.zero
+            myroot.AssemblyAngularVelocity = Vector3.zero
+            curpos = arenapos
+        end
+    end
+end
+
+modeNormalBtn.MouseButton1Click:Connect(function() setmode(false) end)
+modeUnderBtn.MouseButton1Click:Connect(function() setmode(true) end)
+
+local function setresetmode(m)
+    resetmode = m
+    resetResetBtn.BackgroundColor3 = (m == "reset") and C_ACCENT or C_OFF
+    resetFlingBtn.BackgroundColor3 = (m == "fling") and C_ACCENT or C_OFF
+end
+
+resetResetBtn.MouseButton1Click:Connect(function() setresetmode("reset") end)
+resetFlingBtn.MouseButton1Click:Connect(function() setresetmode("fling") end)
+
+optAvoid.MouseButton1Click:Connect(function()
+    avoidplayers = not avoidplayers
+    optAvoid.Text = avoidplayers and "Обход игроков: ВКЛ" or "Обход игроков: ВЫКЛ"
+    optAvoid.BackgroundColor3 = avoidplayers and Color3.fromRGB(38, 158, 182) or C_OFF
+    lastscant = 0
+end)
+
+optAfk.MouseButton1Click:Connect(function()
+    antiafk = not antiafk
+    optAfk.Text = antiafk and "Анти-АФК: ВКЛ" or "Анти-АФК: ВЫКЛ"
+    optAfk.BackgroundColor3 = antiafk and Color3.fromRGB(66, 122, 224) or C_OFF
+end)
+
+optFling.MouseButton1Click:Connect(function()
+    antifling = not antifling
+    optFling.Text = antifling and "Анти-Флинг: ВКЛ" or "Анти-Флинг: ВЫКЛ"
+    optFling.BackgroundColor3 = antifling and Color3.fromRGB(145, 76, 210) or C_OFF
+end)
+
+-- ============================================================================
+-- ANTI-AFK
+-- ============================================================================
+addconn(plr.Idled:Connect(function()
+    if not antiafk then return end
+    local cam = workspace.CurrentCamera
+    local cf = cam and cam.CFrame or CFrame.new()
+    vu:Button2Down(Vector2.zero, cf)
+    task.wait(0.8)
+    vu:Button2Up(Vector2.zero, cf)
+end))
+
+-- ============================================================================
+-- DRAG
+-- ============================================================================
+local drag, dstart, spos = false, nil, nil
+
+addconn(frame.InputBegan:Connect(function(inp)
+    if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+        drag = true
+        dstart = inp.Position
+        spos = frame.Position
+    end
+end))
+
+addconn(uis.InputEnded:Connect(function(inp)
+    if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+        drag = false
+    end
+end))
+
+addconn(uis.InputChanged:Connect(function(inp)
+    if drag and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+        local d = inp.Position - dstart
+        frame.Position = UDim2.new(spos.X.Scale, spos.X.Offset + d.X, spos.Y.Scale, spos.Y.Offset + d.Y)
+    end
+end))
+
+-- ============================================================================
+-- COLLAPSE / SHUTDOWN
+-- ============================================================================
+minbtn.MouseButton1Click:Connect(function()
+    collapsed = not collapsed
+    body.Visible = not collapsed
+    frame.Size = UDim2.new(0, 260, 0, collapsed and 34 or (34 + layoutY + 24))
+    minbtn.Text = collapsed and "+" or "-"
+end)
+
+local function shutdown()
+    if not running then return end
+    running = false
+    enabled = false
+    antiafk = false
+    antifling = false
+    clearstate()
+    holdpos = nil
+    for i = 1, #conns do conns[i]:Disconnect() end
+    table.clear(conns)
+    for _, list in charconns do
+        for i = 1, #list do list[i]:Disconnect() end
+    end
+    table.clear(charconns)
+    for _, list in plrconns do
+        for i = 1, #list do list[i]:Disconnect() end
+    end
+    table.clear(plrconns)
+    for _, list in contconns do
+        for i = 1, #list do list[i]:Disconnect() end
+    end
+    table.clear(contconns)
+    table.clear(otherparts)
+    table.clear(otherdata)
+    table.clear(otherroots)
+    table.clear(myparts)
+    table.clear(coins)
+    table.clear(coinparts)
+    table.clear(containers)
+    table.clear(failed)
+    if gui.Parent then gui:Destroy() end
+end
+
+closebtn.MouseButton1Click:Connect(shutdown)
+
+addconn(plr:GetAttributeChangedSignal("coinhubsid"):Connect(function()
+    if plr:GetAttribute("coinhubsid") ~= sid then
+        shutdown()
+    end
+end))
+
+-- ============================================================================
+-- COIN TRACKING
+-- ============================================================================
+local function validpart(p)
+    return p and p.Parent and (p.Transparency < 1 or p:FindFirstChildOfClass("TouchTransmitter") ~= nil)
+end
+
+local function getpart(coin)
+    if coin:GetAttribute("Collected") == true then return nil end
+    local cached = coinparts[coin]
+    if validpart(cached) then return cached end
+    local found
+    if coin:IsA("BasePart") then
+        if coin.Transparency < 1 or coin:FindFirstChildOfClass("TouchTransmitter") then
+            found = coin
+        end
+    elseif coin:IsA("Model") then
+        local vis
+        for _, d in coin:GetDescendants() do
+            if d:IsA("BasePart") then
+                if d:FindFirstChildOfClass("TouchTransmitter") then
+                    found = d
+                    break
+                end
+                if d.Transparency < 1 then vis = vis or d end
+            end
+        end
+        found = found or vis
+    end
+    coinparts[coin] = found
+    return found
+end
+
+local function dropcoin(obj)
+    coins[obj] = nil
+    coinparts[obj] = nil
+    failed[obj] = nil
+end
+
+local function addcoin(obj)
+    if obj:IsA("BasePart") or obj:IsA("Model") then
+        coins[obj] = true
+    end
+end
+
+local function dropcontainer(c)
+    containers[c] = nil
+    local list = contconns[c]
+    if list then
+        for i = 1, #list do list[i]:Disconnect() end
+        contconns[c] = nil
+    end
+end
+
+local function addcontainer(c)
+    if containers[c] then return end
+    containers[c] = true
+    for _, ch in c:GetChildren() do addcoin(ch) end
+    contconns[c] = {
+        c.ChildAdded:Connect(addcoin),
+        c.ChildRemoved:Connect(dropcoin),
+        c.AncestryChanged:Connect(function()
+            if not c:IsDescendantOf(workspace) then
+                dropcontainer(c)
+            end
+        end),
+    }
+end
+
+local function track(obj)
+    local n = obj.Name
+    if n == "CoinContainer" then
+        addcontainer(obj)
+    elseif names[n] then
+        addcoin(obj)
+    end
+end
+
+for _, obj in workspace:GetDescendants() do track(obj) end
+addconn(workspace.DescendantAdded:Connect(track))
+
+-- ============================================================================
+-- PLAYER AVOIDANCE
+-- ============================================================================
+local function snapshotroots()
+    table.clear(otherroots)
+    for _, entry in otherdata do
+        local r = entry.root
+        local h = entry.hum
+        if r and r.Parent and (not h or h.Health > 0) then
+            otherroots[#otherroots + 1] = r.Position
+        end
+    end
+end
+
+local function countplayers(pos, r2)
+    local n = 0
+    for i = 1, #otherroots do
+        local d = otherroots[i] - pos
+        if d:Dot(d) <= r2 then n += 1 end
+    end
+    return n
+end
+
+local function countnearbycoins(pos, exclude, now)
+    local n = 0
+    local r2 = clusterradius * clusterradius
+    for coin in coins do
+        if coin ~= exclude and coin.Parent and coin:IsDescendantOf(workspace) then
+            local ft = failed[coin]
+            if not ft or ft <= now then
+                local p = getpart(coin)
+                if p then
+                    local d = p.Position - pos
+                    if d:Dot(d) <= r2 then n += 1 end
+                end
+            end
+        end
+    end
+    return n
+end
+
+local function nearestcoin(origin)
+    local now = os.clock()
+    if avoidplayers then snapshotroots() end
+    local r2 = avoidradius * avoidradius
+    local best, bestpart
+    local bestnear = math.huge
+    local bestdist = math.huge
+    for coin in coins do
+        if coin.Parent and coin:IsDescendantOf(workspace) then
+            local ft = failed[coin]
+            if not ft or ft <= now then
+                if ft then failed[coin] = nil end
+                local p = getpart(coin)
+                if p then
+                    local pos = p.Position
+                    local near = avoidplayers and countplayers(pos, r2) or 0
+                    if not avoidplayers or near < maxplayers then
+                        local d = pos - origin
+                        local dsq = d:Dot(d)
+                        if near < bestnear or (near == bestnear and dsq < bestdist) then
+                            best = coin
+                            bestpart = p
+                            bestnear = near
+                            bestdist = dsq
+                        end
+                    end
+                end
+            end
+        else
+            dropcoin(coin)
+        end
+    end
+    return best, bestpart
+end
+
+-- ============================================================================
+-- BAG FULL REMOTE
+-- ============================================================================
+task.spawn(function()
+    local rem = rs:FindFirstChild("Remotes") or rs:WaitForChild("Remotes", 15)
+    if not rem or not running then return end
+    local gp = rem:FindFirstChild("Gameplay") or rem:WaitForChild("Gameplay", 15)
+    if not gp or not running then return end
+    local ev = gp:FindFirstChild("CoinCollected") or gp:WaitForChild("CoinCollected", 15)
+    if not ev or not ev:IsA("RemoteEvent") or not running then return end
+    addconn(ev.OnClientEvent:Connect(function(_, cur, max)
+        local c = tonumber(cur)
+        local m = tonumber(max)
+        if c then
+            if c > lastbag then
+                totalcoins += (c - lastbag)
+            elseif c > 0 and c < lastbag then
+                totalcoins += c
+            end
+            lastbag = c
+        else
+            totalcoins += 1
+        end
+        if c and m and m > 0 and c >= m then
+            bagfull = true
+        end
+    end))
+end)
+
+-- ============================================================================
+-- FLING MARUDER
+-- ============================================================================
+local function flingMaruder()
+    if not myroot or not myroot.Parent then return false end
+
+    -- 1. Find maruder via role table
+    local maruderRoot, maruderHum, maruderName = nil, nil, nil
+
+    for _, p in players:GetPlayers() do
+        if p ~= plr and p.Character then
+            local role = roles[p.UserId]
+            if role and (role:lower():find("marud") or role:lower():find("maraud")) then
+                local isDead = dead[p.UserId] == true
+                local h = p.Character:FindFirstChildOfClass("Humanoid")
+                local r = p.Character:FindFirstChild("HumanoidRootPart")
+                if r and r.Parent and (not h or h.Health > 0) and not isDead then
+                    maruderRoot = r
+                    maruderHum  = h
+                    maruderName = p.Name
+                    break
+                end
+            end
+        end
+    end
+
+    -- Fallback: workspace name search
+    if not maruderRoot then
+        for _, obj in workspace:GetDescendants() do
+            local nm = obj.Name:lower()
+            if nm:find("marud") or nm:find("maraud") then
+                if obj:IsA("BasePart") and obj.Parent then
+                    maruderRoot = obj
+                    break
+                elseif obj:IsA("Model") then
+                    local r = obj:FindFirstChild("HumanoidRootPart") or obj:FindFirstChildWhichIsA("BasePart")
+                    if r then maruderRoot = r; break end
+                end
+            end
+        end
+    end
+
+    if not maruderRoot or not maruderRoot.Parent then return false end
+
+    -- 2. Pull self right next to maruder
+    local marPos = maruderRoot.Position
+    local pullPos = marPos + Vector3.new(0, 0, -3)
+    myroot.CFrame = CFrame.new(pullPos)
+    myroot.AssemblyLinearVelocity = Vector3.zero
+    myroot.AssemblyAngularVelocity = Vector3.zero
+    if myhum then myhum.Sit = false end
+
+    -- 3. Launch maruder off the map
+    local launchDir = (marPos - myroot.Position).Unit
+    maruderRoot.AssemblyLinearVelocity = Vector3.new(
+        launchDir.X * 400 + math.random(-100, 100),
+        600,
+        launchDir.Z * 400 + math.random(-100, 100)
+    )
+    maruderRoot.AssemblyAngularVelocity = Vector3.new(
+        math.random(-100, 100),
+        math.random(-100, 100),
+        math.random(-100, 100)
+    )
+    if maruderHum then
+        maruderHum.PlatformStand = true
+    end
+
+    print("[CoinHub] flung maruder:", maruderName or "unknown")
+    return true
+end
+
+-- ============================================================================
+-- STEPPED — NOCLIP + ANTIFLING
+-- ============================================================================
+addconn(runservice.Stepped:Connect(function()
+    if noclip then
+        local i = 1
+        while i <= #myparts do
+            local p = myparts[i]
+            if p.Parent then
+                if p.CanCollide then p.CanCollide = false end
+                i += 1
+            else
+                local n = #myparts
+                myparts[i] = myparts[n]
+                myparts[n] = nil
+            end
+        end
+    end
+
+    if antifling then
+        for p, list in otherparts do
+            local i = 1
+            while i <= #list do
+                local pt = list[i]
+                if pt.Parent then
+                    if pt.CanCollide then pt.CanCollide = false end
+                    i += 1
+                else
+                    local n = #list
+                    list[i] = list[n]
+                    list[n] = nil
+                end
+            end
+            local entry = otherdata[p]
+            local r = entry and entry.root
+            if r and r.Parent then
+                local lv = r.AssemblyLinearVelocity
+                local av = r.AssemblyAngularVelocity
+                if lv:Dot(lv) > 2500 or av:Dot(av) > 2500 then
+                    r.AssemblyLinearVelocity = Vector3.zero
+                    r.AssemblyAngularVelocity = Vector3.zero
+                end
+            end
+        end
+
+        if myroot and myroot.Parent then
+            local lv = myroot.AssemblyLinearVelocity
+            local av = myroot.AssemblyAngularVelocity
+            if lv:Dot(lv) > 6400 or av:Dot(av) > 6400 then
+                myroot.AssemblyLinearVelocity = Vector3.zero
+                myroot.AssemblyAngularVelocity = Vector3.zero
+            end
+        end
+    end
+end))
+
+-- ============================================================================
+-- MAIN HEARTBEAT LOOP
+-- ============================================================================
+addconn(runservice.Heartbeat:Connect(function(rawdt)
+    local now = os.clock()
+
+    if now - laststatt >= 1 then
+        laststatt = now
+        local tstr = fmttime(now - starttime)
+        local cstr = tostring(totalcoins) .. " монет"
+        statlbl.Text = "Онлайн: " .. tstr .. " | Монет: " .. tostring(totalcoins)
+        islandTime.Text = tstr
+        islandCoins.Text = cstr
+    end
+
+    -- DEAD / ALIVE STATE MACHINE
+    local alive = isalive()
+
+    if wasalive == nil then
+        wasalive = alive
+        if undermap and enabled then
+            if alive then
+                applyalivestate()
+            else
+                applydeadstate()
+            end
+        end
+    elseif alive ~= wasalive then
+        wasalive = alive
+        if undermap and enabled then
+            if alive then
+                aliveApplied = false
+                task.delay(0.4, function()
+                    if running and undermap and enabled and isalive() and not aliveApplied then
+                        applyalivestate()
+                    end
+                end)
+            else
+                applydeadstate()
+            end
+        end
+    end
+
+    -- UNDERGROUND: hold at safepos while dead
+    if undermap and not alive then
+        if safepos and myroot and myroot.Parent then
+            myroot.CFrame = CFrame.new(safepos)
+            myroot.AssemblyLinearVelocity = Vector3.zero
+            myroot.AssemblyAngularVelocity = Vector3.zero
+        end
+        clearstate()
+        return
+    end
+
+    -- NOT ENABLED
+    if not enabled then
+        if undermap and safepos and lobbypos and myroot and myroot.Parent and not alive then
+            myroot.CFrame = CFrame.new(lobbypos)
+            myroot.AssemblyLinearVelocity = Vector3.zero
+            myroot.AssemblyAngularVelocity = Vector3.zero
+            safepos = nil
+        end
+        clearstate()
+        return
+    end
+
+    -- BAG FULL
+    if bagfull then
+        bagfull = false
+        clearstate()
+        if resetmode == "fling" then
+            local ok = flingMaruder()
+            if not ok and myhum then
+                myhum.Health = 0
+                respawnt = now + 0.8
+            else
+                respawnt = now + 0.5
+            end
+        else
+            if myhum then myhum.Health = 0 end
+            respawnt = now + 0.8
+        end
+        return
+    end
+
+    if respawnt > 0 then
+        if now < respawnt then return end
+        respawnt = 0
+    end
+
+    -- HARD HOLD under map while idle
+    if undermap and enabled and alive and myroot and myroot.Parent then
+        noclip = true
+
+        if arenapos then
+            local cur = myroot.Position
+            if not targetcoin and undermapPhase ~= "return" then
+                if holdpos and (cur - holdpos).Magnitude > 400 then
+                    arenapos = cur
+                    holdpos = Vector3.new(arenapos.X, arenapos.Y + yoffset, arenapos.Z)
+                    curpos = holdpos
+                    myroot.CFrame = CFrame.new(holdpos)
+                    myroot.AssemblyLinearVelocity = Vector3.zero
+                    myroot.AssemblyAngularVelocity = Vector3.zero
+                end
+            end
+        end
+
+        if not targetcoin and undermapPhase ~= "return" and holdpos then
+            myroot.CFrame = CFrame.new(holdpos)
+            myroot.AssemblyLinearVelocity = Vector3.zero
+            myroot.AssemblyAngularVelocity = Vector3.zero
+        end
+    end
+
+    -- INVALIDATE TARGET
+    if targetcoin then
+        if not targetcoin.Parent or not targetpart or targetcoin:GetAttribute("Collected") == true or not validpart(targetpart) then
+            if undermap and not clustermode and undermapPhase == "hold" then
+                local base = curpos or (myroot and myroot.Position) or Vector3.zero
+                returnpos = Vector3.new(base.X, base.Y + yoffset, base.Z)
+                undermapPhase = "return"
+            end
+            targetcoin = nil
+            targetpart = nil
+            curpos = nil
+            holdt = 0
+            lastscant = 0
+        else
+            if now - lastcrowdt >= 0.15 then
+                lastcrowdt = now
+                if avoidplayers then
+                    snapshotroots()
+                    if countplayers(targetpart.Position, avoidradius * avoidradius) >= maxplayers then
+                        if undermap and not clustermode and undermapPhase == "hold" then
+                            local base = curpos or (myroot and myroot.Position) or Vector3.zero
+                            returnpos = Vector3.new(base.X, base.Y + yoffset, base.Z)
+                            undermapPhase = "return"
+                        end
+                        targetcoin = nil
+                        targetpart = nil
+                        curpos = nil
+                        holdt = 0
+                        lastscant = 0
+                    end
+                end
+                if targetcoin and undermap then
+                    local hascluster = countnearbycoins(targetpart.Position, targetcoin, now) > 0
+                    if hascluster ~= clustermode then
+                        clustermode = hascluster
+                        if clustermode then
+                            undermapPhase = "approach"
+                            curpos = myroot.Position
+                            holdt = 0
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    -- SCAN NEW TARGET
+    if not targetcoin and undermapPhase ~= "return" then
+        if now - lastscant < 0.15 then return end
+        lastscant = now
+        targetcoin, targetpart = nearestcoin(myroot.Position)
+        if targetcoin then
+            clustermode = undermap and countnearbycoins(targetpart.Position, targetcoin, now) > 0
+            undermapPhase = "approach"
+            curpos = myroot.Position
+            lastcheckpos = curpos
+            lastcheckt = now
+            lastcrowdt = now
+            holdt = 0
+        else
+            clearstate()
+            return
+        end
+    end
+
+    -- MOVEMENT
+    local dt = math.min(rawdt, 0.1)
+    noclip = true
+    playwalk(mychar, myhum)
+    if not curpos then curpos = myroot.Position end
+    if myhum.Sit then myhum.Sit = false end
+
+    local useundermap = undermap and not clustermode
+
+    local target
+    if undermapPhase == "return" then
+        if returnpos then
+            target = returnpos
+        else
+            undermapPhase = "approach"
+            lastscant = 0
+        end
+    elseif useundermap and undermapPhase == "approach" then
+        if targetpart then
+            local tp = targetpart.Position
+            target = Vector3.new(tp.X, tp.Y + yoffset, tp.Z)
+        end
+    elseif useundermap and undermapPhase == "hold" then
+        target = targetpart and targetpart.Position or nil
+    else
+        target = targetpart and targetpart.Position or nil
+    end
+
+    if not target then return end
+
+    local dir = target - curpos
+    local dist = dir.Magnitude
+    local step = speed * dt
+    curpos = dist <= step and target or (curpos + dir.Unit * step)
+
+    if useundermap or undermapPhase == "return" then
+        myroot.CFrame = CFrame.new(curpos)
+        myroot.AssemblyLinearVelocity = Vector3.zero
+        myroot.AssemblyAngularVelocity = Vector3.zero
+    else
+        local flat = Vector3.new(target.X, curpos.Y, target.Z)
+        local fd = flat - curpos
+        if fd:Dot(fd) > 0.0025 then
+            myroot.CFrame = CFrame.lookAt(curpos, flat)
+        else
+            myroot.CFrame = CFrame.new(curpos) * myroot.CFrame.Rotation
+        end
+        myroot.AssemblyLinearVelocity = Vector3.zero
+        myroot.AssemblyAngularVelocity = Vector3.zero
+    end
+
+    local at_target = dist <= step + 0.5
+
+    if useundermap then
+        if undermapPhase == "approach" then
+            if at_target and targetpart then
+                local tp = targetpart.Position
+                myroot.CFrame = CFrame.new(tp)
+                curpos = tp
+                undermapPhase = "hold"
+                holdt = 0
+                lastcheckt = now
+                lastcheckpos = tp
+                myroot.AssemblyLinearVelocity = Vector3.zero
+                myroot.AssemblyAngularVelocity = Vector3.zero
+                return
+            end
+        elseif undermapPhase == "return" then
+            if at_target then
+                holdpos = curpos
+                undermapPhase = "approach"
+                curpos = nil
+                returnpos = nil
+                lastscant = 0
+            end
+        end
+    end
+
+    local waiting = (not useundermap) or undermapPhase == "hold"
+
+    if waiting and at_target then
+        holdt += dt
+        if holdt >= 1.2 then
+            if useundermap then
+                local base = curpos or (myroot and myroot.Position) or Vector3.zero
+                returnpos = Vector3.new(base.X, base.Y + yoffset, base.Z)
+                undermapPhase = "return"
+            end
+            if targetcoin then failed[targetcoin] = now + 3 end
+            targetcoin = nil
+            targetpart = nil
+            curpos = nil
+            holdt = 0
+            lastscant = 0
+        end
+    elseif waiting then
+        holdt = 0
+    end
+
+    if waiting and not at_target then
+        if now - lastcheckt > 1 then
+            if lastcheckpos then
+                local delta = myroot.Position - lastcheckpos
+                if delta:Dot(delta) < 2.25 then
+                    if useundermap then
+                        local base = curpos or (myroot and myroot.Position) or Vector3.zero
+                        returnpos = Vector3.new(base.X, base.Y + yoffset, base.Z)
+                        undermapPhase = "return"
+                    end
+                    if targetcoin then failed[targetcoin] = now + 3 end
+                    targetcoin = nil
+                    targetpart = nil
+                    curpos = nil
+                    lastscant = 0
+                    return
+                end
+            end
+            lastcheckpos = myroot.Position
+            lastcheckt = now
+        end
+    end
+end))
+
+-- initial lobby capture
+task.delay(0.5, captureLobby)
+
+-- ============================================================================
+-- READY
+-- ============================================================================
